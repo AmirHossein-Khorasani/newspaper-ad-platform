@@ -1,51 +1,30 @@
 import { useReducer, useState } from "react";
-
 import inputs from "../../data/inputField";
 import Input from "./components/Input";
 import registerSchema from "../../validations/registerValidation";
-import { useMutation } from "../../hooks/useMutation";
 const registerReducer = (state, action) => {
   const { type, payload } = action;
   switch (type) {
     case "UPDATE_FIELD": {
+      const { name, value } = payload;
       return {
         ...state,
-        [payload.name]: payload.value,
+        [name]: value,
       };
-    }
-    default: {
-      return state;
     }
   }
 };
-
 const MainRegister = () => {
   const [state, dispatch] = useReducer(registerReducer, {
     full_name: "",
-    phone: "",
     username: "",
+    phone: "",
     email: "",
     password: "",
     confirm_password: "",
   });
-  const [validationErrors, setValidationErrors] = useState({});
-  const { data, loading, error, sendRequest } = useMutation(
-    "http://127.0.0.1:8000/account/api/register/",
-    { method: "POST" },
-  );
-
   const registerUser = async (event) => {
     event.preventDefault();
-    const result = registerSchema.safeParse(state);
-    if (result.success) {
-      try {
-        await sendRequest(result.data);
-      } catch (error) {
-        console.log("Server errors:", error.response);
-      }
-    } else {
-      setValidationErrors(result.error.issues);
-    }
   };
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl backdrop-blur-xl">
