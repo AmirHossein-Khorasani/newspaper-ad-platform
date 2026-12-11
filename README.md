@@ -16,27 +16,17 @@
 
 ## 📌 درباره پروژه
 
-این پروژه یک سامانهٔ فول‌استک برای ثبت و مدیریت آگهی‌های روزنامه‌ای است. کاربران می‌توانند آگهی‌های خود را ثبت و پیگیری کنند و مدیر سامانه آگهی‌ها را بررسی و مدیریت می‌کند.
-
-> این README یک قالب اولیه است؛ قابلیت‌ها و فناوری‌ها را مطابق وضعیت واقعی پروژه به‌روزرسانی کن.
+این پروژه یک سامانهٔ فول‌استک برای ثبت، بررسی و مدیریت آگهی‌های روزنامه‌ای است که بک‌اند آن با Django و Django REST Framework و فرانت‌اند آن با React پیاده‌سازی شده است.
 
 ---
 
 ## 🛠 فناوری‌ها
 
-### Backend
-
-- Python
-- Django
-- Django REST Framework
-- SQLite یا PostgreSQL
-
-### Frontend
-
-- React
-- Vite
-- Tailwind CSS (در صورت استفاده)
-- Axios (در صورت استفاده)
+- **Backend:** Python, Django, Django REST Framework
+- **Database:** SQLite / PostgreSQL
+- **Frontend:** React, Vite
+- **Styling:** Tailwind CSS
+- **API Requests:** Axios
 
 ---
 
