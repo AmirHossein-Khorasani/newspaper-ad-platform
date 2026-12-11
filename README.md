@@ -45,3 +45,69 @@ newspaper-ad-platform/
 ├── .gitignore        # فایل‌های نادیده گرفته شده در گیت
 └── README.md         # مستندات پروژه
 ```
+
+🚀 Installation & Setup Guide
+
+1. Clone the Repository
+   bash
+   git clone https://github.com/YOUR_USERNAME/newspaper-ad-platform.git
+   cd newspaper-ad-platform
+2. Backend Setup (Django & DRF)
+   Navigate to the backend directory:
+   bash
+   cd backend
+
+Create a virtual environment:
+bash
+python -m venv venv
+
+Activate the virtual environment:
+Windows:
+bash
+venv\Scripts\activate
+
+macOS / Linux:
+bash
+source venv/bin/activate
+
+Install backend dependencies:
+bash
+pip install -r requirements.txt
+
+Apply database migrations:
+bash
+python manage.py migrate
+
+(Optional) Create a superuser for admin panel access:
+bash
+python manage.py createsuperuser
+
+Run the development server:
+bash
+python manage.py runserver
+
+The backend API will be available at http://127.0.0.1:8000/.
+
+3. Frontend Setup
+   Open a new terminal and navigate to the frontend directory:
+   bash
+   cd frontend
+
+Install client dependencies:
+bash
+npm install
+
+Start the frontend development server:
+bash
+npm run dev
+
+The application will typically be accessible at http://localhost:5173/.
+
+✨ Features
+[x] Secure user authentication (Sign up, Login, Token-based Auth)
+[x] Ad submission form with dynamic categories and pricing
+[x] User dashboard to track ad review and publication status
+[x] Administrative control panel to approve, reject, or archive ads
+[x] Responsive layout optimized for desktop and mobile devices
+👤 Author
+Developed with ❤️ by Amirhossein
