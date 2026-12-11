@@ -3,7 +3,6 @@ import axios from "axios";
 const publicApi = axios.create({
   baseURL: "http://127.0.0.1:8000/",
 });
-export { publicApi };
 publicApi.interceptors.response.use(
   (response) => {
     return response.data;
@@ -15,3 +14,4 @@ publicApi.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+export { publicApi };

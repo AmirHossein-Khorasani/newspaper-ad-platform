@@ -2,6 +2,7 @@ import { useReducer, useState } from "react";
 import inputs from "../../data/inputField";
 import Input from "./components/Input";
 import registerSchema from "../../validations/registerValidation";
+import { publicApi } from "../../services/axios/api";
 const registerReducer = (state, action) => {
   const { type, payload } = action;
   switch (type) {
@@ -12,9 +13,16 @@ const registerReducer = (state, action) => {
         [name]: value,
       };
     }
+    default: {
+      return state;
+    }
   }
 };
 const MainRegister = () => {
+  const [errors, setErrors] = useState({
+    serverErrors: null,
+    validationErrors: null,
+  });
   const [state, dispatch] = useReducer(registerReducer, {
     full_name: "",
     username: "",
@@ -25,6 +33,44 @@ const MainRegister = () => {
   });
   const registerUser = async (event) => {
     event.preventDefault();
+    setErrors({
+      serverErrors: null,
+      validationErrors: null,
+    });
+    const result = registerSchema.safeParse(state);
+    if (result.success) {
+      try {
+        await publicApi.post("account/api/register/", result.data);
+      } catch (error) {
+        const response = error.response?.data;
+        if (response) {
+          setErrors((prev) => {
+            return {
+              ...prev,
+              serverErrors: response,
+            };
+          });
+        } else {
+          setErrors((prev) => {
+            return {
+              ...prev,
+              serverErrors: {
+                "non-field-error": [
+                  "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.",
+                ],
+              },
+            };
+          });
+        }
+      }
+    } else {
+      setErrors((prev) => {
+        return {
+          ...prev,
+          validationErrors: result.error.issues,
+        };
+      });
+    }
   };
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl backdrop-blur-xl">
@@ -48,10 +94,12 @@ const MainRegister = () => {
                 {...input}
                 state={state}
                 onDispatch={dispatch}
-                serverError={error?.response?.[input.id]}
+                serverError={
+                  errors.serverErrors ? errors.serverErrors[input.id] : null
+                }
                 validationError={
-                  validationErrors.length > 0
-                    ? validationErrors.find((error) => {
+                  errors.validationErrors?.length > 0
+                    ? errors.validationErrors.find((error) => {
                         return error.path[0] === input.id;
                       })
                     : null
