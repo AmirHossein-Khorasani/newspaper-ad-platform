@@ -1,0 +1,47 @@
+# 📰 Newspaper Classified Ads Platform (سامانه ثبت آگهی روزنامه)
+
+<div align="center">
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-4.x-green?style=for-the-badge&logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/DRF-REST_Framework-red?style=for-the-badge&logo=django&logoColor=white)
+![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+
+یک سامانه فول‌استک مدرن برای مدیریت و ثبت آگهی‌های روزنامه‌ای و دسته‌بندی‌شده.
+
+</div>
+
+---
+
+## 🚀 درباره پروژه
+
+این پروژه یک پلتفرم وب‌محور است که فرآیند ثبت، بررسی، دسته‌بندی و انتشار آگهی‌های روزنامه‌ (مانند نیازمندی‌ها، استخدام، خرید و فروش، املاک و...) را به صورت دیجیتال و سریع مکانیزه می‌کند. این سیستم شامل پنل کاربری برای ثبت آگهی و پنل مدیریت برای تأیید یا رد آگهی‌هاست.
+
+---
+
+## 🛠 تکنولوژی‌های استفاده‌شده
+
+### **بک‌اند (Backend):**
+
+- **Python & Django** (فریم‌ورک قدرتمند وب)
+- **Django REST Framework (DRF)** (برای پیاده‌سازی APIهای استاندارد RESTful)
+- **SQLite / PostgreSQL** (پایگاه داده)
+
+### **فرانت‌اند (Frontend):**
+
+- **React.js** (با Vite)
+- **Tailwind CSS** (برای طراحی و استایل‌دهی ریسپانسیو)
+- **Axios** (برای ارتباط با API)
+
+---
+
+## 📂 ساختار پروژه
+
+```text
+newspaper-ad-platform/
+├── backend/          # کدهای جنگو و DRF (APIها)
+├── frontend/         # کدهای فرانت‌اند (React)
+├── .gitignore        # فایل‌های نادیده گرفته شده در گیت
+└── README.md         # مستندات پروژه
+```
