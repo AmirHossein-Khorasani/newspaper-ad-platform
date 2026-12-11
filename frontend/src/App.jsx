@@ -1,8 +1,14 @@
 import { RouterProvider } from "react-router";
 import router from "./routes";
+import { Toaster } from "react-hot-toast";
 
 const App = () => {
-  return <RouterProvider router={router}></RouterProvider>;
+  return (
+    <>
+      <Toaster position="top-center" />
+      <RouterProvider router={router} />
+    </>
+  );
 };
 
 export default App;

@@ -3,6 +3,8 @@ import inputs from "../../data/inputField";
 import Input from "./components/Input";
 import registerSchema from "../../validations/registerValidation";
 import { publicApi } from "../../services/axios/api";
+import { useNavigate } from "react-router";
+import { notify } from "../../utils/notify";
 const registerReducer = (state, action) => {
   const { type, payload } = action;
   switch (type) {
@@ -23,6 +25,7 @@ const MainRegister = () => {
     serverErrors: null,
     validationErrors: null,
   });
+  const navigate = useNavigate();
   const [state, dispatch] = useReducer(registerReducer, {
     full_name: "",
     username: "",
@@ -41,6 +44,15 @@ const MainRegister = () => {
     if (result.success) {
       try {
         await publicApi.post("account/api/register/", result.data);
+        notify.success(
+          "ثبت‌ نامت با موفقیت انجام شد!",
+          "خوش اومدی؛ حساب کاربریت آماده‌ست 🚀",
+        );
+        setTimeout(() => {
+          navigate("/user/login", {
+            replace: true,
+          });
+        }, 2500);
       } catch (error) {
         const response = error.response?.data;
         if (response) {
@@ -72,6 +84,23 @@ const MainRegister = () => {
       });
     }
   };
+  const clearFieldError = (fieldName) => {
+    setErrors((prev) => {
+      return {
+        ...prev,
+        validationErrors: prev.validationErrors?.filter((issue) => {
+          return issue.path[0] !== fieldName;
+        }),
+        serverErrors: prev.serverErrors
+          ? Object.fromEntries(
+              Object.entries(prev.serverErrors).filter(
+                ([name]) => name !== fieldName,
+              ),
+            )
+          : null,
+      };
+    });
+  };
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl backdrop-blur-xl">
       <div className="mb-8 text-center">
@@ -93,6 +122,7 @@ const MainRegister = () => {
               <Input
                 {...input}
                 state={state}
+                onFieldChange={clearFieldError}
                 onDispatch={dispatch}
                 serverError={
                   errors.serverErrors ? errors.serverErrors[input.id] : null

@@ -11,6 +11,7 @@ const Input = ({
   onDispatch,
   serverError,
   validationError,
+  onFieldChange,
 }) => {
   const [passwordHints, setPasswordHints] = useState({
     minimumLength: false,
@@ -50,7 +51,7 @@ const Input = ({
               value: event.target.value,
             },
           });
-
+          onFieldChange(id);
           if (id === "password") {
             checkPasswordHints(event.target.value);
           }
