@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
 
 const PageError = ({
@@ -20,7 +21,7 @@ const PageError = ({
           <p className="text-sm text-slate-400 leading-relaxed">{message}</p>
         </div>
 
-        {onRetry && (
+        <Activity mode={onRetry ? "visible" : "hidden"}>
           <button
             onClick={onRetry}
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
@@ -28,7 +29,7 @@ const PageError = ({
             <FiRefreshCw className="text-base" />
             <span>تلاش مجدد</span>
           </button>
-        )}
+        </Activity>
       </div>
     </div>
   );

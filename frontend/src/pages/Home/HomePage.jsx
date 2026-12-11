@@ -1,11 +1,10 @@
 import NewspaperSelection from "../../features/Home/NewspaperSelection/NewspaperSelection";
 import ServicesCategories from "../../features/Home/ServicesCategories/ServicesCategories";
 import ContractedNewspapers from "../../features/Home/ContractedNewspapers/ContractedNewspapers";
-import useFetch from "../../hooks/useFetch";
 import PageLoader from "../../components/PageLoader/PageLoader";
 import PageError from "../../components/PageError/PageError";
 import { publicApi } from "../../services/axios/api";
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 const apiReducer = (state, action) => {
   const { type, payload } = action;
   switch (type) {
@@ -37,38 +36,25 @@ const apiReducer = (state, action) => {
         error: payload,
       };
     }
+    default: {
+      return state;
+    }
   }
 };
 const HomePage = () => {
-  // const {
-  //   data: categories,
-  //   loading: categoriesLoading,
-  //   error: categoriesError,
-  //   reFetch: refetchCategories,
-  // } = useFetch("http://127.0.0.1:8000/ad/api/ad-categories/");
-
-  // const {
-  //   data: newspapers,
-  //   loading: newspapersLoading,
-  //   error: newspapersError,
-  // } = useFetch("http://127.0.0.1:8000/ad/api/ad-contracts/");
-
-  // const isPageLoading = categoriesLoading || newspapersLoading;
-  // const pageError = categoriesError || newspapersError;
-
-  // if (isPageLoading) {
-  //   return <PageLoader text="در حال دریافت اطلاعات صفحه..." />;
-  // }
-
-  // if (pageError) {
-  //   return <PageError onRetry={refetchCategories} />;
-  // }
+  const [reFetchCount, setRefetchCount] = useState(0);
   const [state, dispatch] = useReducer(apiReducer, {
     categories: null,
     newspapers: null,
-    isLoading: false,
+    isLoading: true,
     error: null,
   });
+  const reFetchCountHandler = () => {
+    setRefetchCount((prev) => {
+      return prev + 1;
+    });
+  };
+  const { categories, newspapers, isLoading, error } = state;
   useEffect(() => {
     const controller = new AbortController();
     const fetchData = async () => {
@@ -99,7 +85,13 @@ const HomePage = () => {
     return () => {
       controller.abort();
     };
-  }, []);
+  }, [reFetchCount]);
+  if (isLoading) {
+    return <PageLoader text="در حال دریافت اطلاعات صفحه..." />;
+  }
+  if (error) {
+    return <PageError onRetry={reFetchCountHandler} />;
+  }
 
   return (
     <>
