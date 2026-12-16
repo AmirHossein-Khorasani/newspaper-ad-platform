@@ -1,106 +1,45 @@
-import { useReducer, useState } from "react";
 import inputs from "../../data/inputField";
 import Input from "./components/Input";
 import registerSchema from "../../validations/registerValidation";
 import { publicApi } from "../../services/axios/api";
 import { useNavigate } from "react-router";
-import { notify } from "../../utils/notify";
-const registerReducer = (state, action) => {
-  const { type, payload } = action;
-  switch (type) {
-    case "UPDATE_FIELD": {
-      const { name, value } = payload;
-      return {
-        ...state,
-        [name]: value,
-      };
-    }
-    default: {
-      return state;
-    }
-  }
-};
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 const MainRegister = () => {
-  const [errors, setErrors] = useState({
-    serverErrors: null,
-    validationErrors: null,
-  });
   const navigate = useNavigate();
-  const [state, dispatch] = useReducer(registerReducer, {
-    full_name: "",
-    username: "",
-    phone: "",
-    email: "",
-    password: "",
-    confirm_password: "",
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      full_name: "",
+      username: "",
+      phone: "",
+      email: "",
+      password: "",
+      confirm_password: "",
+    },
+    resolver: zodResolver(registerSchema),
   });
-  const registerUser = async (event) => {
-    event.preventDefault();
-    setErrors({
-      serverErrors: null,
-      validationErrors: null,
-    });
-    const result = registerSchema.safeParse(state);
-    if (result.success) {
-      try {
-        await publicApi.post("account/api/register/", result.data);
-        notify.success(
-          "ثبت‌ نامت با موفقیت انجام شد!",
-          "خوش اومدی؛ حساب کاربریت آماده‌ست 🚀",
-        );
-        setTimeout(() => {
-          navigate("/user/login", {
-            replace: true,
-          });
-        }, 2500);
-      } catch (error) {
-        const response = error.response?.data;
-        if (response) {
-          setErrors((prev) => {
-            return {
-              ...prev,
-              serverErrors: response,
-            };
-          });
-        } else {
-          setErrors((prev) => {
-            return {
-              ...prev,
-              serverErrors: {
-                "non-field-error": [
-                  "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.",
-                ],
-              },
-            };
-          });
-        }
-      }
-    } else {
-      setErrors((prev) => {
-        return {
-          ...prev,
-          validationErrors: result.error.issues,
-        };
+
+  const registerUser = async (data) => {
+    try {
+      await publicApi.post("account/api/register/", data);
+      navigate("/", {
+        replace: true,
+      });
+    } catch (error) {
+      const serverError = Object.entries(error?.response.data);
+      serverError.forEach((issue) => {
+        setError(issue[0], {
+          message: issue[1][0],
+        });
       });
     }
   };
-  const clearFieldError = (fieldName) => {
-    setErrors((prev) => {
-      return {
-        ...prev,
-        validationErrors: prev.validationErrors?.filter((issue) => {
-          return issue.path[0] !== fieldName;
-        }),
-        serverErrors: prev.serverErrors
-          ? Object.fromEntries(
-              Object.entries(prev.serverErrors).filter(
-                ([name]) => name !== fieldName,
-              ),
-            )
-          : null,
-      };
-    });
-  };
+
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl backdrop-blur-xl">
       <div className="mb-8 text-center">
@@ -115,25 +54,18 @@ const MainRegister = () => {
         </p>
       </div>
 
-      <form className="space-y-5" onSubmit={registerUser}>
+      <form
+        className="space-y-5"
+        onSubmit={handleSubmit(registerUser)}
+        noValidate
+      >
         {inputs.map((input) => {
           return (
             <div key={input.id}>
               <Input
                 {...input}
-                state={state}
-                onFieldChange={clearFieldError}
-                onDispatch={dispatch}
-                serverError={
-                  errors.serverErrors ? errors.serverErrors[input.id] : null
-                }
-                validationError={
-                  errors.validationErrors?.length > 0
-                    ? errors.validationErrors.find((error) => {
-                        return error.path[0] === input.id;
-                      })
-                    : null
-                }
+                register={register}
+                inputError={errors[input.id]?.message}
               />
             </div>
           );

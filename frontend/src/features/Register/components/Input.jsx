@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { FaTimes, FaCheck } from "react-icons/fa";
+import { FiAlertCircle } from "react-icons/fi";
+import clsx from "clsx";
+import PasswordValidation from "./PasswordValidation";
 
 const Input = ({
   id,
@@ -7,11 +9,8 @@ const Input = ({
   type,
   placeholder,
   required,
-  state,
-  onDispatch,
-  serverError,
-  validationError,
-  onFieldChange,
+  register,
+  inputError,
 }) => {
   const [passwordHints, setPasswordHints] = useState({
     minimumLength: false,
@@ -19,6 +18,7 @@ const Input = ({
     AtLeastOneUppercaseLetter: false,
     AtLeastOneSpecialLetter: false,
   });
+
   const checkPasswordHints = (value) => {
     setPasswordHints({
       minimumLength: value.length >= 8,
@@ -27,85 +27,90 @@ const Input = ({
       AtLeastOneSpecialLetter: /[!@#$%^&*(),.?":{}|<>]/.test(value),
     });
   };
+
   return (
-    <div>
-      <label className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700">
+    <div className="space-y-2">
+      <label
+        htmlFor={id}
+        className="flex items-center gap-2 text-sm font-semibold text-gray-700"
+      >
         {label}
 
-        {required ? (
-          <span className="rounded-md bg-red-100 px-2 py-1 text-xs font-medium text-red-600">
-            اجباری
-          </span>
-        ) : (
-          <span className="text-xs font-normal text-gray-400">(اختیاری)</span>
-        )}
+        <span
+          className={clsx(
+            "rounded-md border px-2 py-0.5 text-[11px] font-medium",
+            required
+              ? "border-rose-100 bg-rose-50 text-rose-600"
+              : "border-gray-200 bg-gray-50 text-gray-500",
+          )}
+        >
+          {required ? "اجباری" : "اختیاری"}
+        </span>
       </label>
 
-      <input
-        value={state[id]}
-        onChange={(event) => {
-          onDispatch({
-            type: "UPDATE_FIELD",
-            payload: {
-              name: id,
-              value: event.target.value,
+      <div className="relative">
+        <input
+          {...register(id, {
+            onChange: (event) => {
+              if (id === "password") {
+                checkPasswordHints(event.target.value);
+              }
             },
-          });
-          onFieldChange(id);
-          if (id === "password") {
-            checkPasswordHints(event.target.value);
-          }
-        }}
-        type={type}
-        name={id}
-        placeholder={placeholder}
-        className="w-full rounded-xl border border-indigo-200 bg-white/70 px-4 py-3.5 text-right text-gray-800 placeholder:text-gray-400 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-      />
-      {serverError && (
-        <p className="mt-2 text-xs text-red-500">{serverError[0]}</p>
-      )}
-      {validationError && (
-        <p className="mt-2 text-xs text-red-500">{validationError.message}</p>
+          })}
+          id={id}
+          type={type}
+          placeholder={placeholder}
+          aria-invalid={!!inputError}
+          aria-describedby={inputError ? `${id}-error` : undefined}
+          aria-required={required}
+          className={clsx(
+            "w-full rounded-xl border py-3.5 pr-4 text-right text-sm",
+            "text-gray-800 placeholder:text-gray-400",
+            "outline-none transition-all duration-200",
+            "focus:ring-4",
+            inputError
+              ? [
+                  "border-rose-400 bg-rose-50/40 pl-12",
+                  "hover:border-rose-500",
+                  "focus:border-rose-500 focus:ring-rose-100",
+                ]
+              : [
+                  "border-indigo-200 bg-white/70 pl-4",
+                  "hover:border-indigo-300",
+                  "focus:border-indigo-500 focus:bg-white",
+                  "focus:ring-indigo-100",
+                ],
+          )}
+        />
+
+        {inputError && (
+          <FiAlertCircle
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-rose-500"
+          />
+        )}
+      </div>
+
+      {inputError && (
+        <div
+          id={`${id}-error`}
+          role="alert"
+          className={clsx(
+            "flex items-start gap-2.5 rounded-xl",
+            "border border-rose-200 border-r-[3px] border-r-rose-500",
+            "bg-rose-50/80 px-3.5 py-2.5",
+          )}
+        >
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
+
+          <p className="text-xs leading-6 font-medium text-rose-700">
+            {inputError}
+          </p>
+        </div>
       )}
 
       {id === "password" && (
-        <div className="mt-3 space-y-2">
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            {passwordHints.minimumLength ? (
-              <FaCheck className="shrink-0 text-green-500" />
-            ) : (
-              <FaTimes className="shrink-0 text-red-500" />
-            )}
-            <span>رمز عبور باید حداقل ۸ کاراکتر باشد.</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            {passwordHints.AtLeastOneLowercaseLetter ? (
-              <FaCheck className="shrink-0 text-green-500" />
-            ) : (
-              <FaTimes className="shrink-0 text-red-500" />
-            )}
-            <span>حداقل یک حرف کوچک انگلیسی داشته باشد.</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            {passwordHints.AtLeastOneUppercaseLetter ? (
-              <FaCheck className="shrink-0 text-green-500" />
-            ) : (
-              <FaTimes className="shrink-0 text-red-500" />
-            )}
-            <span>حداقل یک حرف بزرگ انگلیسی داشته باشد.</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-gray-500">
-            {passwordHints.AtLeastOneSpecialLetter ? (
-              <FaCheck className="shrink-0 text-green-500" />
-            ) : (
-              <FaTimes className="shrink-0 text-red-500" />
-            )}
-            <span>حداقل یک کاراکتر ویژه مثل @ یا $ داشته باشد.</span>
-          </div>
-        </div>
+        <PasswordValidation passwordHints={passwordHints} />
       )}
     </div>
   );
