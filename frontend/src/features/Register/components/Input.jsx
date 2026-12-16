@@ -1,33 +1,14 @@
-import { useState } from "react";
 import { FiAlertCircle } from "react-icons/fi";
 import clsx from "clsx";
 import PasswordValidation from "./PasswordValidation";
+import { useFormContext } from "react-hook-form";
 
-const Input = ({
-  id,
-  label,
-  type,
-  placeholder,
-  required,
-  register,
-  inputError,
-}) => {
-  const [passwordHints, setPasswordHints] = useState({
-    minimumLength: false,
-    AtLeastOneLowercaseLetter: false,
-    AtLeastOneUppercaseLetter: false,
-    AtLeastOneSpecialLetter: false,
-  });
-
-  const checkPasswordHints = (value) => {
-    setPasswordHints({
-      minimumLength: value.length >= 8,
-      AtLeastOneLowercaseLetter: /[a-z]/.test(value),
-      AtLeastOneUppercaseLetter: /[A-Z]/.test(value),
-      AtLeastOneSpecialLetter: /[!@#$%^&*(),.?":{}|<>]/.test(value),
-    });
-  };
-
+const Input = ({ id, label, type, placeholder, required }) => {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext();
+  const inputError = errors[id]?.message;
   return (
     <div className="space-y-2">
       <label
@@ -50,13 +31,7 @@ const Input = ({
 
       <div className="relative">
         <input
-          {...register(id, {
-            onChange: (event) => {
-              if (id === "password") {
-                checkPasswordHints(event.target.value);
-              }
-            },
-          })}
+          {...register(id)}
           id={id}
           type={type}
           placeholder={placeholder}
@@ -109,9 +84,7 @@ const Input = ({
         </div>
       )}
 
-      {id === "password" && (
-        <PasswordValidation passwordHints={passwordHints} />
-      )}
+      {id === "password" && <PasswordValidation />}
     </div>
   );
 };

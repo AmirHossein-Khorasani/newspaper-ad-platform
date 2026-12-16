@@ -1,6 +1,16 @@
+import { useWatch } from "react-hook-form";
 import { FaCheck, FaTimes } from "react-icons/fa";
 
-const PasswordValidation = ({ passwordHints }) => {
+const PasswordValidation = () => {
+  const password = useWatch({
+    name: "password",
+  });
+  const passwordHints = {
+    minimumLength: password.length >= 8,
+    atLeastOneLowercaseLetter: /[a-z]/.test(password),
+    atLeastOneUppercaseLetter: /[A-Z]/.test(password),
+    atLeastOneSpecialLetter: /[!@#$%^&*(),.?":{}|<>]/.test(password),
+  };
   return (
     <div className="mt-3 space-y-2">
       <div className="flex items-center gap-2 text-xs text-gray-500">
