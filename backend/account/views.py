@@ -1,31 +1,35 @@
 from django.conf import settings
-from django.shortcuts import render
+from django.contrib.auth import get_user_model
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
-
+from rest_framework import viewsets
 from .models import UserProfile
 from .serializer import RegisterUserSerializer, CustomTokenObtainPairSerializer, UserProfileSerializer
 
-
 # Create your views here.
-class RegisterUserApi(generics.CreateAPIView):
+CustomUser = get_user_model()
+
+
+class RegisterUserApiViewSet(viewsets.ModelViewSet):
     serializer_class = RegisterUserSerializer
+    queryset = CustomUser.objects.all()
 
 
-class UserProfileApi(generics.RetrieveAPIView):
+class UserProfileViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     serializer_class = UserProfileSerializer
+    queryset = CustomUser.objects.all()
 
     def get_object(self):
         profile = (UserProfile.objects.select_related("user")
                    .only("user__full_name", "user__phone", "user__username", "user__email")
                    .get(user=self.request.user))
         return profile
+
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
