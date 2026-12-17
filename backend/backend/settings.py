@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "ad.apps.AddConfig",
     "contact.apps.ContactConfig",
     "payment.apps.PaymentConfig",
+    "tariff.apps.TariffConfig",
     "rest_framework",
     "rest_framework_simplejwt",
     "django_jalali"
