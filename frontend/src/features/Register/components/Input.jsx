@@ -2,13 +2,18 @@ import { FiAlertCircle } from "react-icons/fi";
 import clsx from "clsx";
 import PasswordValidation from "./PasswordValidation";
 import { useFormContext } from "react-hook-form";
+import { useEffect } from "react";
 
 const Input = ({ id, label, type, placeholder, required }) => {
   const {
     register,
+    setFocus,
     formState: { errors },
   } = useFormContext();
   const inputError = errors[id]?.message;
+  useEffect(() => {
+    setFocus("full_name");
+  }, []);
   return (
     <div className="space-y-2">
       <label

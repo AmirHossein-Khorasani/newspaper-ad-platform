@@ -95,6 +95,7 @@ const HomePage = () => {
 
   return (
     <>
+      <title>صفحه اصلی</title>
       <NewspaperSelection />
       <ServicesCategories categories={categories} />
       <ContractedNewspapers newspapers={newspapers} />
