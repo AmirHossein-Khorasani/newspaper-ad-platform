@@ -31,7 +31,6 @@ class UserProfileViewSet(viewsets.ModelViewSet):
         return profile
 
 
-
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 

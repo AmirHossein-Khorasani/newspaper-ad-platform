@@ -14,6 +14,7 @@ class CustomAuthBackend(ModelBackend):
         try:
 
             user = CustomUser.objects.get(Q(phone=username) | Q(email=username))
+
         except CustomUser.DoesNotExist:
             return None
 

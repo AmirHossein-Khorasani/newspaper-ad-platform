@@ -94,3 +94,6 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     username_field = "username"
+    default_error_messages = {
+        "no_active_account": "لطفاً شماره تلفن یا ایمیل و رمز عبور خود را مجدداً وارد کنید."
+    }
